@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model Service {
+  id           Int        @id
+  name         String
+  mandatory    Int[]
+  pool         Int[]
+  lastPicked   Int        @default(0)
+  providers    Provider[]
+  leads        Lead[]
+}
+model Provider {
+  id          Int          @id
+  name        String
+  active      Boolean      @default(true)
+  subscribed  Boolean      @default(false)
+  quota       Int          @default(10)
+  used        Int          @default(0)
+  month       String       @default("")
+  services    Service[]
+  assignments Assignment[]
+  payments    Payment[]
+}
+model Lead {
+  id          Int          @id @default(autoincrement())
+  name        String
+  mobile      String
+  city        String
+  description String
+  serviceId   Int
+  service     Service      @relation(fields: [serviceId], references: [id])
+  status      String       @default("PENDING")
+  reason      String?
+  createdAt   DateTime     @default(now())
+  assignments Assignment[]
+  @@unique([mobile, serviceId])
+}
+model Assignment {
+  id           Int           @id @default(autoincrement())
+  leadId       Int
+  providerId   Int
+  lead         Lead          @relation(fields: [leadId], references: [id])
+  provider     Provider      @relation(fields: [providerId], references: [id])
+  createdAt    DateTime      @default(now())
+  notification Notification?
+  @@unique([leadId, providerId])
+}
+model Notification {
+  id           Int        @id @default(autoincrement())
+  assignmentId Int        @unique
+  assignment   Assignment @relation(fields: [assignmentId], references: [id])
+  status       String     @default("PENDING")
+  attempts     Int        @default(0)
+  error        String?
+}
+model Payment {
+  id         String   @id @default(cuid())
+  providerId Int
+  provider   Provider @relation(fields: [providerId], references: [id])
+  status     String   @default("PENDING")
+  createdAt  DateTime @default(now())
+}
+model WebhookEvent {
+  eventId   String   @id
+  paymentId String
+  status    String
+  createdAt DateTime @default(now())
+}
+model Setting {
+  key   String @id
+  value String
+}

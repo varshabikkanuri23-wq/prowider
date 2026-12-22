@@ -1,0 +1,4 @@
+{"name":"prowider","private":true,
+"scripts":{"dev":"next dev","build":"prisma generate && next build","start":"next start","setup":"prisma db push && node --env-file=.env prisma/seed.mjs"},
+"dependencies":{"next":"^15","react":"^19","react-dom":"^19","@prisma/client":"^5","zod":"^3"},
+"devDependencies":{"prisma":"^5","typescript":"^5","@types/node":"^22","@types/react":"^19"}}
